@@ -1,9 +1,15 @@
 import { useEffect, useRef } from 'react'
 import { Furniture } from './Furniture.jsx'
-import { Prop } from './World.jsx'
+import { seeded } from './World.jsx'
 import { hasServer } from './api.js'
 
 const CLIENT_ID = (import.meta.env.VITE_GOOGLE_CLIENT_ID || '').trim()
+
+// 그림이 없으면 자리만 비운다
+const hide = (e) => { e.currentTarget.style.visibility = 'hidden' }
+const random = seeded(7)
+const STARS = Array.from({ length: 70 }, () => [random() * 100, random() * 31, 1.5 + random() * 2.5, -random() * 4])
+const FLIES = Array.from({ length: 22 }, () => [random() * 100, 48 + random() * 48, -random() * 8, 5 + random() * 5])
 
 export default function Login({ busy, onLogin }) {
   const button = useRef(null)
@@ -27,17 +33,35 @@ export default function Login({ busy, onLogin }) {
   }, [])
 
   return (
-    <main className="login sky night">
-      <h1>일곱밤</h1>
-      <p className="subtitle">별이 뜨는 마을 이야기</p>
-      <p>작은 야영지를 가꾸면<br />새 주민이 하나둘 찾아와요.</p>
-      <svg className="login-hero" viewBox="-190 -190 380 300" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
-        {[[-140, -140, 9], [-88, -168, 7], [-30, -138, 11], [28, -170, 8], [80, -140, 10], [130, -166, 7], [158, -118, 9]].map(([x, y, r], i) => <path key={x} className="twinkle" style={{ animationDelay: `${i * 0.35}s` }} d={`M${x} ${y - r}l${r * 0.3} ${r * 0.7} ${r * 0.7} ${r * 0.3}-${r * 0.7} ${r * 0.3}-${r * 0.3} ${r * 0.7}-${r * 0.3}-${r * 0.7}-${r * 0.7}-${r * 0.3} ${r * 0.7}-${r * 0.3}Z`} fill="#ffd95e" />)}
-        <path d="M-2000 60Q-900 90-190 40-90 6 10 22T190 24Q900 90 2000 50V900H-2000Z" fill="#4d7a45" stroke="#24402c" strokeWidth="4" />
-        <Prop kind="pine" x={-150} y={44} size={1.15} /><Prop kind="oak" x={148} y={44} size={1.2} /><Prop kind="pine" x={104} y={30} size={0.9} /><Prop kind="bush" x={-112} y={66} />
-        <g transform="translate(-34 8)"><Furniture id="tent" /></g><g transform="translate(66 56)"><Furniture id="campfire" /></g>
-      </svg>
+    <main className="login">
+      <div className="night" aria-hidden="true">
+        <i className="moon" />
+        {STARS.map(([x, y, r, d], i) => <i key={i} className="dot" style={{ left: `${x}%`, top: `${y}%`, width: r, height: r, animationDelay: `${d}s` }} />)}
+        <i className="shoot" /><i className="shoot late" />
+        <div className="land"><img src="/images/village_bg_empty.png" alt="" onError={hide} /></div>
+        <i className="glow" />
+        {FLIES.map(([x, y, d, t], i) => <i key={i} className="fly" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${d}s`, animationDuration: `${t}s` }} />)}
+      </div>
+
+      <header>
+        {/* 일곱 밤을 뜻하는 별 일곱 개가 차례로 켜진다 */}
+        <svg className="seven" viewBox="0 0 360 84" aria-hidden="true">
+          {Array.from({ length: 7 }, (_, i) => {
+            const x = 30 + i * 50, y = 62 - 42 * Math.sin((Math.PI * (i + 0.5)) / 7), r = i === 3 ? 19 : 13
+            return <path key={i} style={{ animationDelay: `${0.25 + i * 0.22}s` }} d={`M${x} ${y - r}L${x + r * 0.3} ${y - r * 0.3} ${x + r} ${y} ${x + r * 0.3} ${y + r * 0.3} ${x} ${y + r} ${x - r * 0.3} ${y + r * 0.3} ${x - r} ${y} ${x - r * 0.3} ${y - r * 0.3}Z`} />
+          })}
+        </svg>
+        <h1>일곱밤</h1>
+        <p className="subtitle">별이 뜨는 마을 이야기</p>
+      </header>
+
+      <div className="cast" aria-hidden="true">
+        {['arcana_default', 'rapi_happy', 'marian_default', 'scarlet_default'].map((name) => <span key={name}><img src={`/images/${name}.png`} alt="" draggable="false" onError={hide} /></span>)}
+        <svg className="fire" viewBox="-40 -62 80 78"><Furniture id="campfire" /></svg>
+      </div>
+
       <div className="login-box">
+        <p>모닥불 앞에서 모두가 기다리고 있어요</p>
         {!hasServer && <p className="notice"><b>.env</b> 파일의 <b>VITE_API_URL</b>에 Apps Script 주소를 넣고 다시 실행해주세요.</p>}
         {hasServer && CLIENT_ID && <div ref={button} className="google" />}
         {hasServer && !CLIENT_ID && (

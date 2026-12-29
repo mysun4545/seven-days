@@ -45,12 +45,6 @@ input, textarea { width: 100%; min-width: 0; border: 2px solid var(--line); bord
 
 .avatar { display: block; width: 100%; height: 100%; object-fit: contain; }
 
-.login { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 56px 24px 32px; }
-.login h1 { font-size: 72px; line-height: 1.1; }
-.login .subtitle { font: 400 20px/1.4 'Jua', sans-serif; color: var(--sun); margin: 4px 0 18px; }
-.login-hero { flex: 1; min-height: 190px; display: grid; place-items: end center; padding: 20px 0 34px; }
-.login-hero .avatar { height: 180px; width: 160px; }
-.login-box { width: 100%; max-width: 320px; }
 .google { display: grid; place-items: center; }
 .notice { background: var(--card); color: var(--ink); padding: 14px; border-radius: 12px; font-size: 15px; }
 
@@ -186,8 +180,6 @@ nav [aria-current] { color: #fff; background: #6b4526; } nav [aria-current] svg 
 .pins rect, .pins path { fill: #f3cf92; stroke: #6b4526; stroke-width: 3.5; } .pins path { stroke-width: 0; }
 .clouds { position: absolute; inset: 0; overflow: hidden; pointer-events: none; } .clouds svg { position: absolute; width: 26%; opacity: .13; animation: drift 120s linear infinite; will-change: transform; } @keyframes drift { from { transform: translateX(-60%); } to { transform: translateX(240%); } }
 .twinkle { animation: twinkle 2.4s ease-in-out infinite; } @keyframes twinkle { 50% { opacity: .35; } }
-.login-box { position: relative; z-index: 1; } .login svg.login-hero { overflow: visible; }
-.login { background: linear-gradient(#1a2752, #3c5a94); color: #fff; } .login h1 { text-shadow: 0 4px 0 #0f1735, 0 0 1px #0f1735; -webkit-text-stroke: 3px #0f1735; paint-order: stroke fill; } .login svg.login-hero { flex: 1; width: calc(100% + 48px); max-width: 620px; min-height: 260px; padding: 0; }
 .woods { border-bottom: 4px solid var(--wood); } .gauge { border: 3px solid var(--wood); overflow: visible; } .gauge em { border: 2px solid #fff; width: 12px; margin-left: -6px; }
 
 /* 채집: 이름표와 동그란 도구 버튼, 휘두르기, 파편 */
@@ -223,3 +215,27 @@ nav [aria-current] { color: #fff; background: #6b4526; } nav [aria-current] svg 
 .stepper { display: flex; justify-content: center; align-items: center; gap: 18px; margin: 16px 0; font: 400 22px 'Jua', sans-serif; } .stepper button { width: 48px; height: 48px; border-radius: 14px; border: 3px solid var(--wood); background: var(--card); font-size: 24px; } .stepper button:disabled { opacity: .4; }
 .pair { display: flex; justify-content: center; gap: 18px; } .pair .portrait { margin: 0 0 10px; } .face { font-size: 26px; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* 첫 화면: 별 일곱 개가 뜨는 밤, 모닥불 앞의 주민들 */
+.login { position: relative; isolation: isolate; overflow: hidden; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; text-align: center; color: #fff; padding: clamp(18px, 4vh, 44px) 16px clamp(16px, 3vh, 32px); background: linear-gradient(#0d1238 0%, #262a6b 34%, #6a4a8e 58%, #2b3a4a 100%); }
+.night { position: absolute; inset: 0; z-index: -1; overflow: hidden; } .night > i { position: absolute; }
+.night .dot { border-radius: 50%; background: #fff; box-shadow: 0 0 6px #cfe0ff; animation: twinkle 2.6s ease-in-out infinite; }
+.moon { right: 9%; top: 7%; width: clamp(64px, 9vw, 128px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 34% 36%, #fffdf0 0 34%, #ffe9a6 72%, #f7cf74); box-shadow: 0 0 40px #ffe9a6aa, 0 0 140px 40px #ffdf8a44; }
+.shoot { left: 78%; top: 8%; width: 150px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, #fff, transparent); opacity: 0; transform: rotate(-24deg); animation: shoot 9s ease-in 2s infinite; } .shoot.late { left: 48%; top: 3%; animation-delay: 6.5s; }
+@keyframes shoot { 0% { opacity: 0; transform: rotate(-24deg) translateX(0); } 2% { opacity: 1; } 9%, 100% { opacity: 0; transform: rotate(-24deg) translateX(-520px); } }
+.land { position: absolute; inset: 27% 0 0; -webkit-mask-image: linear-gradient(transparent, #000 26%); mask-image: linear-gradient(transparent, #000 26%); } .land img { width: 100%; height: 100%; object-fit: cover; object-position: 54% 46%; animation: drift 24s ease-in-out infinite alternate; } @keyframes drift { to { transform: scale(1.06); } }
+.land::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#5a55b8, #6f7fd0 60%, #4b56a0); mix-blend-mode: multiply; }
+.glow { left: 50%; bottom: -8%; width: min(1100px, 190vw); height: 70%; transform: translateX(-50%); background: radial-gradient(closest-side, #ffb347b0, #ff8a3d50 45%, transparent); mix-blend-mode: screen; animation: flicker 2.2s ease-in-out infinite; } @keyframes flicker { 0%, 100% { opacity: .85; } 30% { opacity: 1; } 55% { opacity: .75; } 80% { opacity: .95; } }
+.fly { width: 6px; height: 6px; border-radius: 50%; background: #fff3a0; box-shadow: 0 0 10px 3px #ffe66d99; animation: wander 7s ease-in-out infinite; } @keyframes wander { 0%, 100% { opacity: 0; transform: none; } 30% { opacity: 1; } 50% { opacity: .5; transform: translate(26px, -34px); } 75% { opacity: 1; } 95% { transform: translate(-14px, -52px); } }
+.login header { display: grid; justify-items: center; } .seven { width: min(330px, 72vw); margin-bottom: -10px; overflow: visible; } .seven path { fill: #ffe27a; filter: drop-shadow(0 0 7px #ffd34d); transform-box: fill-box; transform-origin: center; animation: light .6s ease-out both, shimmer 3s ease-in-out 2.4s infinite; } @keyframes shimmer { 50% { opacity: .65; } } @keyframes light { from { opacity: 0; transform: scale(0) rotate(-90deg); } 70% { transform: scale(1.35); } }
+.login h1 { font: 400 clamp(76px, 13vh, 132px)/1.1 'Jua', sans-serif; padding: 0 .1em; color: #ffe9a8; background: linear-gradient(#fffef2 25%, #ffe48f 60%, #ffb84a); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 4px 0 #3a1f5c) drop-shadow(0 0 22px #ffcf6a88); }
+.login .subtitle { font: 400 clamp(20px, 2.8vh, 28px)/1.4 'Jua', sans-serif; color: #fff; text-shadow: 0 2px 0 #2a1a4d, 0 0 14px #2a1a4d; }
+.cast { position: relative; flex: 1; width: 100%; max-width: 780px; min-height: 170px; display: flex; justify-content: center; align-items: flex-end; padding-bottom: clamp(34px, 6vh, 60px); }
+.cast span { position: relative; flex: 0 1 25%; display: flex; justify-content: center; } .cast span::before { content: ''; position: absolute; bottom: -7px; width: 62%; height: 18px; border-radius: 50%; background: #0c1026; opacity: .45; filter: blur(4px); }
+.cast span:nth-child(1), .cast span:nth-child(4) { margin-bottom: clamp(18px, 4vh, 42px); } .cast span:nth-child(2) { margin-right: 5%; } .cast span:nth-child(3) { margin-left: 5%; }
+.cast img { position: relative; max-width: 100%; height: clamp(150px, 31vh, 300px); object-fit: contain; object-position: bottom; transform-origin: 50% 100%; filter: brightness(.96) drop-shadow(0 0 12px #ff9d4a66); animation: breath 3s ease-in-out infinite; } .cast span:nth-child(2) img { animation-delay: -.8s; } .cast span:nth-child(3) img { animation-delay: -1.7s; } .cast span:nth-child(4) img { animation-delay: -2.3s; } @keyframes breath { 50% { transform: scale(1.015, .98); } }
+.fire { position: absolute; left: 50%; bottom: clamp(12px, 2.6vh, 26px); width: clamp(84px, 15vh, 140px); transform: translateX(-50%); overflow: visible; filter: drop-shadow(0 0 18px #ff9d3c); }
+.login-box { position: relative; width: 100%; max-width: 350px; padding: 14px 18px 18px; background: #fff6dff2; color: var(--ink); border: 4px solid var(--wood); border-radius: 22px; box-shadow: inset 0 0 0 3px #e0b46d, 0 6px 0 #1a1030aa, 0 0 40px #ffb34755; } .login-box > p:first-child { font: 400 17px/1.4 'Jua', sans-serif; margin-bottom: 10px; } .login-box .google { display: grid; justify-items: center; min-height: 44px; color-scheme: light; }
+@media (max-width: 480px) { .moon { width: 54px; right: 3%; top: 1.5%; } .login header { margin-top: 14px; } }
+@media (max-height: 560px) { .login { overflow-y: auto; } .cast img { height: 130px; } }
+@media (prefers-reduced-motion: reduce) { .login *, .login *::before { animation: none !important; } }
