@@ -3,14 +3,36 @@ import { useState } from 'react'
 const COLORS = ['#6c8fe0', '#e2695f', '#4fae86', '#b87fd1', '#e39a3c', '#4aa7b8']
 const colorOf = (id) => COLORS[[...id].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % COLORS.length]
 
+// 표정 그림 찾기: 시트에 적힌 파일 -> /images/이름_표정.png -> 기본 표정 순서.
+// 새 캐릭터도 arcana_happy.png처럼 이름만 맞춰 /images에 넣으면 표정이 자동으로 바뀐다
+const FILE = { happy: 'happy', tired: 'tired', surprised: 'surprised', focus: 'focused', walk: 'walk', gather: 'gather' }
+const missing = new Set() // 없는 파일은 다시 찾지 않는다
+const pictures = (images, face) => {
+  const list = [], basic = images.basic
+  const add = (file) => { if (/^https?:/.test(file)) list.push(file); else list.push(`/images/${file.replace('_basic.', '_default.')}`, `/characters/${file}`) }
+  if (images[face]) add(images[face])
+  if (FILE[face] && /_basic\.png$/.test(basic || '')) list.push(`/images/${basic.replace('_basic.', `_${FILE[face]}.`)}`)
+  if (basic) add(basic)
+  return list
+}
+
+// 동작이 바뀔 때 깜빡이지 않게 그림을 미리 받아 둔다
+const loaded = new Set()
+export const preload = (character) => ['walk', 'gather', 'happy'].forEach((face) => {
+  const src = pictures(character.images || {}, face)[0]
+  if (!src || loaded.has(src)) return
+  loaded.add(src)
+  const img = new Image()
+  img.onerror = () => missing.add(src)
+  img.src = src
+})
+
 // 이미지가 있으면 이미지를, 없으면 임시 캐릭터를 보여준다
 export default function Avatar({ character, face = 'basic', locked }) {
-  const images = character.images || {}
-  const file = images[face] || images.basic
-  const src = file ? (/^https?:/.test(file) ? file : `/characters/${file}`) : ''
-  const [broken, setBroken] = useState('')
-  if (src && broken !== src && !locked) {
-    return <img className="avatar" src={src} alt={character.name} onError={() => setBroken(src)} />
+  const [, refresh] = useState(0)
+  const src = pictures(character.images || {}, face).find((f) => !missing.has(f))
+  if (src && !locked) {
+    return <img className="avatar" src={src} alt={character.name} draggable="false" onError={() => { missing.add(src); refresh((n) => n + 1) }} />
   }
   const color = locked ? '#8d9bb0' : colorOf(character.charId)
   return (
@@ -23,6 +45,8 @@ export default function Avatar({ character, face = 'basic', locked }) {
           {face === 'happy' && <path d="M42 65q5-7 10 0M68 65q5-7 10 0M52 76q8 9 16 0" />}
           {face === 'tired' && <path d="M42 64h10M68 64h10M54 80q6-5 12 0" />}
           {face === 'basic' && <path d="M47 62v5M73 62v5M54 77q6 4 12 0" />}
+          {face === 'surprised' && <path d="M47 60v7M73 60v7M58 78a3 4 0 1 0 5 0a3 4 0 1 0-5 0" />}
+          {face === 'focus' && <path d="M41 57l10 4M79 57l-10 4M47 66v3M73 66v3M55 79h10" />}
           <g stroke="none" fill="#f2a08f" opacity=".7"><circle cx="38" cy="74" r="4.5" /><circle cx="82" cy="74" r="4.5" /></g>
         </g>
       )}

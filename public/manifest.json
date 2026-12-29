@@ -1,0 +1,25 @@
+{
+  "name": "일곱밤 - 별이 뜨는 마을 이야기",
+  "short_name": "일곱밤",
+  "description": "AI 주민이 사는 작은 마을을 가꾸는 게임",
+  "lang": "ko",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#1a2752",
+  "theme_color": "#6b4526",
+  "icons": [
+    {
+      "src": "/images/app_icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/images/app_icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

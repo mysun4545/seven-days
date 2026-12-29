@@ -1,47 +1,65 @@
 import { useEffect, useRef, useState } from 'react'
 import { call, hasServer, hasToken, setToken } from './api.js'
 import Login from './Login.jsx'
-import Select from './Select.jsx'
-import Play from './Play.jsx'
-import Ending from './Ending.jsx'
+import Home from './Home.jsx'
+import Forest from './Forest.jsx'
+import Workshop from './Workshop.jsx'
+import Neighbors from './Neighbors.jsx'
 import Dex from './Dex.jsx'
-import Ranking from './Ranking.jsx'
+import Talk from './Talk.jsx'
 import Modal from './Modal.jsx'
-import { ITEM_ICON, josa, STATS, TYPE_NAME } from './gameText.js'
+import Avatar from './Avatar.jsx'
+import { Thumb } from './Furniture.jsx'
+import MatIcon from './MatIcon.jsx'
+
+const TABS = [
+  ['home', '마을', <path d="M4 12L12 4l8 8v8H4Z M10 20v-5h4v5" />],
+  ['forest', '채집', <path d="M12 3c5 0 7 4 6 7 2 4-2 7-6 6-4 1-8-2-6-6-1-3 1-7 6-7Z M12 11v10" />],
+  ['workshop', '공방', <path d="M5 7l5-4 7 3-3 4-3-1-7 11-3-2 7-10Z" />],
+  ['neighbors', '이웃', <path d="M8 11a3 3 0 1 1 .1 0ZM16 11a3 3 0 1 1 .1 0ZM3 20c0-5 10-5 10 0ZM14 20c0-2-1-3-1-3 2-3 8-2 8 3Z" />],
+]
 
 export default function App() {
   const [state, setState] = useState(null)
   const [loading, setLoading] = useState(hasServer && hasToken())
-  const [tab, setTab] = useState('play')
+  const [tab, setTab] = useState('home')
   const [busy, setBusy] = useState(false)
-  const [line, setLine] = useState('')
-  const [card, setCard] = useState(null) // 일기, 추억 창
-  const [ending, setEnding] = useState(null)
+  const [bubble, setBubble] = useState(null)
+  const [talking, setTalking] = useState(null)
+  const [news, setNews] = useState([]) // 차례로 보여줄 소식: 추억, 업적, 새 주민
   const [toast, setToast] = useState('')
   const working = useRef(false)
 
-  useEffect(() => {
-    if (!toast) return
-    const t = setTimeout(() => setToast(''), 3500)
-    return () => clearTimeout(t)
-  }, [toast])
-
-  const onError = (e) => {
-    if (e.code === 'AUTH') { setToken(null); setState(null); setEnding(null); setCard(null) }
-    setToast(e.message)
+  const collectNews = (d) => {
+    const list = []
+    if (d.memory) list.push({ kind: 'story', ...d.memory, reward: d.reward })
+    if (d.secret) list.push({ kind: 'story', ...d.secret })
+    d.events?.badges.forEach((b) => list.push({ kind: 'badge', ...b }))
+    d.events?.arrived.forEach((charId) => list.push({ kind: 'guest', charId }))
+    if (list.length) setNews((old) => [...old, ...list])
   }
 
-  // 모든 요청은 여기를 거친다: 두 번 눌러도 한 번만 보내고, 어긋나면 서버 상태로 다시 맞춘다
-  const request = async (action, params, done) => {
+  useEffect(() => { if (toast) { const t = setTimeout(() => setToast(''), 3500); return () => clearTimeout(t) } }, [toast])
+  useEffect(() => { if (bubble) { const t = setTimeout(() => setBubble(null), 9000); return () => clearTimeout(t) } }, [bubble])
+
+  const logout = () => { setToken(null); setState(null); setTalking(null); setNews([]); setBubble(null); setTab('home') }
+
+  // 모든 요청은 여기를 거친다: 두 번 눌러도 한 번만 보내고, 연결이 끊겼으면 서버 상태로 다시 맞춘다
+  const request = async (action, params, done, message) => {
     if (working.current) return false
     working.current = true
     setBusy(true)
     try {
-      await done(await call(action, params))
+      const d = await call(action, params)
+      if (d.events) setState(d.state)
+      collectNews(d)
+      done(d)
+      if (message) setToast(message)
       return true
     } catch (e) {
-      onError(e)
-      if (['NETWORK', 'WRONG_PHASE', 'CONFLICT', 'NO_RUN', 'ALREADY_PLAYING'].includes(e.code) && hasToken()) {
+      if (e.code === 'AUTH') logout()
+      setToast(e.message)
+      if (['NETWORK', 'NO_ENERGY', 'NOT_ENOUGH'].includes(e.code) && hasToken()) {
         try { setState(await call('state')) } catch { /* 다음 요청 때 다시 시도 */ }
       }
       return false
@@ -51,67 +69,74 @@ export default function App() {
     }
   }
 
-  useEffect(() => {
-    if (loading) request('state', {}, setState).finally(() => setLoading(false))
-  }, [])
+  useEffect(() => { if (loading) request('state', {}, setState).finally(() => setLoading(false)) }, [])
 
-  const setRun = (run) => setState((s) => ({ ...s, run }))
-  const showRewards = (rewards) => {
-    if (rewards?.length) setToast(rewards.map((r) => `${TYPE_NAME[r.type]} 획득: ${r.name}`).join('\n'))
+  // 기운이 차는 시간마다 화면도 새로 맞춘다
+  const minutes = state?.energy.minutes
+  useEffect(() => {
+    if (!minutes) return
+    const t = setInterval(() => {
+      if (!working.current) setState((s) => s && ({ ...s, energy: { ...s.energy, now: Math.min(s.energy.max, s.energy.now + 1) } }))
+    }, minutes * 60000)
+    return () => clearInterval(t)
+  }, [minutes])
+
+  const login = (action, params) => request(action, params, (d) => { setToken(d.token); setState(d) })
+  const save = (layout) => request('saveLayout', { layout }, (d) => {
+    setBubble(d.comment)
+  })
+  const gather = async (quality, node) => {
+    let found = null
+    await request('gather', { quality, node }, (d) => { found = d.found })
+    return found
+  }
+  const craft = (key) => request('craft', { key }, (d) => { setToast(`${d.state.catalog.furniture[key].name} 완성! 마을에서 놓아보세요.`) })
+  const talk = async (charId, message) => {
+    let line = ''
+    await request('talk', { charId, message }, (d) => { line = d.line })
+    return line
   }
 
-  const login = (action, params) => request(action, params, (d) => {
-    setToken(d.token); setState(d); setTab('play'); showRewards(d.rewards)
-  })
-  const start = (charId) => request('start', { charId }, (d) => { setRun(d.run); setLine(d.line) })
-  const act = (type, message) => request('act', { type, message }, (d) => {
-    setRun(d.run); setLine(d.line)
-    if (d.item) setToast(`${ITEM_ICON[d.item.key]} ${d.item.isNew ? `${josa(d.item.name, '을', '를')} 처음 발견했어요!` : `${d.item.name} (이미 가진 아이템)`}`)
-  })
-  const endDay = () => request('endDay', {}, async (d) => {
-    if (d.ending) {
-      setEnding({ ...d, character: state.characters.find((c) => c.charId === d.run.charId) })
-      setLine('')
-      setState(await call('state'))
-    } else {
-      setCard({ title: `${d.run.day - 1}일째 일기`, text: d.diary })
-      setRun(d.run)
-      setLine(d.run.phase === 'event' ? '어? 저기 무슨 일이지?' : '좋은 아침! 오늘은 뭘 할까?')
-    }
-  })
-  const choose = (choice) => request('choose', { choice }, (d) => {
-    setRun(d.run); setLine('오래 기억에 남을 것 같아.')
-    setCard({ title: d.memory.title, text: d.memory.text, note: `${STATS[d.gained.stat]} +${d.gained.amount} · 추억 도감에 담았어요` })
-  })
-  const abandon = () => request('abandon', {}, (d) => { setState(d); setLine('') })
+  const quest = async (action, charId) => {
+    let result = null
+    await request(action, { charId }, (d) => { result = d })
+    return result
+  }
 
-  const logout = () => { setToken(null); setState(null); setLine(''); setToast('') }
-
-  const current = state?.run && state.characters.find((c) => c.charId === state.run.charId)
   let screen
-  if (loading) screen = <main className="page center"><p>모험 일지를 펼치는 중...</p></main>
+  if (loading) screen = <main className="page center"><p>마을에 불을 켜는 중...</p></main>
   else if (!state) screen = <Login busy={busy} onLogin={login} />
-  else if (ending) screen = <Ending result={ending} character={ending.character} onDone={() => setEnding(null)} />
-  else if (tab === 'dex') screen = <Dex onError={onError} />
-  else if (tab === 'ranking') screen = <Ranking onError={onError} />
-  else if (current) screen = <Play run={state.run} character={current} line={line || '왔구나! 이어서 해볼까?'} busy={busy} onAct={act} onEndDay={endDay} onChoose={choose} onAbandon={abandon} />
-  else screen = <Select state={state} busy={busy} onStart={start} onNickname={(nickname) => request('nickname', { nickname }, setState)} onLogout={logout} />
+  else if (tab === 'forest') screen = <Forest state={state} busy={busy} onGather={gather} />
+  else if (tab === 'workshop') screen = <Workshop state={state} busy={busy} onCraft={craft} />
+  else if (tab === 'neighbors') screen = <Neighbors state={state} busy={busy} request={request} onRead={() => setState((s) => ({ ...s, user: { ...s.user, unread: 0 } }))} />
+  else if (tab === 'dex') screen = <Dex catalog={state.catalog} onBack={() => setTab('home')} onError={(e) => { if (e.code === 'AUTH') logout(); setToast(e.message) }} />
+  else screen = <Home state={state} bubble={bubble} busy={busy} onSave={save} onDex={() => setTab('dex')} onPlace={setTab} onGather={gather} onResident={(r) => setTalking(r.charId)} onLogout={logout}
+    onExpand={() => request('expand', {}, () => { setToast('마을이 넓어졌어요!') })} onNickname={(nickname) => request('nickname', { nickname }, setState)} />
 
+  const now = news[0]
+  const who = (id) => state?.residents.find((r) => r.charId === id)
+  const friend = talking && who(talking)
+  const next = () => setNews((list) => list.slice(1))
   return (
     <div className="app">
       {screen}
-      {state && !ending && !loading && (
-        <nav>
-          {[['play', '육성'], ['dex', '도감'], ['ranking', '랭킹']].map(([key, name]) => (
-            <button key={key} aria-current={tab === key ? 'page' : undefined} onClick={() => setTab(key)}>{name}</button>
-          ))}
-        </nav>
+      {state && !loading && (
+        <nav>{TABS.map(([key, name, icon]) => <button key={key} aria-current={tab === key ? 'page' : undefined} onClick={() => setTab(key)}><svg viewBox="0 0 24 24" aria-hidden="true">{icon}</svg>{name}{key === 'neighbors' && state.user.unread > 0 && <em className="count" aria-label={`새 소식 ${state.user.unread}개`}>{state.user.unread}</em>}</button>)}</nav>
       )}
-      {card && (
-        <Modal title={card.title} onClose={() => setCard(null)}>
-          <p className="story">{card.text}</p>
-          {card.note && <p className="sub">{card.note}</p>}
-          <button className="primary" onClick={() => setCard(null)}>계속하기</button>
+      {friend?.here && <Talk key={talking} resident={friend} catalog={state.catalog} busy={busy} onTalk={talk} onQuest={quest} onClose={() => setTalking(null)} />}
+      {now && state && (
+        <Modal key={`${now.kind}${now.key || now.title || now.charId}`} title={now.kind === 'badge' ? '업적 달성!' : now.kind === 'guest' ? '새 주민이 이사 왔어요!' : now.title} onClose={next}>
+          {now.kind === 'badge' ? (
+            <div className="news"><p className="medal" aria-hidden="true">🏅</p><h3>{now.name}</h3>
+              {now.gift && <><Thumb id={now.gift} w={1} /><p>특별 가구 <b>{state.catalog.furniture[now.gift].name}</b> 획득! 꾸미기에서 놓아보세요.</p></>}</div>
+          ) : (
+            <>
+              <div className="pair"><div className="portrait"><Avatar character={who(now.charId)} face="happy" /></div>{now.friend && <div className="portrait"><Avatar character={now.friend} face="happy" /></div>}</div>
+              {now.kind === 'guest' ? <p className="speech"><b>{who(now.charId).name}</b><br />{who(now.charId).greeting}</p> : <p className="speech story">{now.text}</p>}
+              {now.reward && <p className="reward">선물 {Object.entries(now.reward).map(([key, n]) => <span key={key}><MatIcon id={key} /> +{n}</span>)}</p>}
+            </>
+          )}
+          <button className="primary" onClick={next}>{now.kind === 'guest' ? '반가워!' : now.kind === 'badge' ? '좋아!' : '도감에 담기'}</button>
         </Modal>
       )}
       <div className="toast" role="status">{toast && <p>{toast}</p>}</div>
