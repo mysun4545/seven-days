@@ -205,7 +205,7 @@ nav [aria-current] { color: #fff; background: #6b4526; } nav [aria-current] svg 
 .bar { display: block; height: 6px; margin: 3px 0 2px; border-radius: 3px; background: linear-gradient(var(--sun), var(--sun)) 0 / 0 100% no-repeat #7a5a3f; animation: bar 1.5s linear forwards; } @keyframes bar { to { background-size: 100% 100%; } }
 .gain { display: flex; gap: 10px; font: 400 22px 'Jua', sans-serif; color: #43291a; background: #fffaf0; border: 3px solid var(--wood); border-radius: 14px; padding: 4px 12px; white-space: nowrap; animation: gain 1.3s ease-out both; } .gain span { display: inline-flex; align-items: center; gap: 2px; } @keyframes gain { 0% { opacity: 0; transform: translateY(16px) scale(.6); } 20%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-18px); } }
 .scene-row { position: absolute; left: 0; right: 0; bottom: 12px; display: flex; justify-content: center; align-items: flex-end; gap: 6px; } .worker { position: relative; width: 104px; height: 146px; z-index: 1; } .worker .body { width: 104px; height: 146px; } .worker .foot { width: 90px; height: 30px; margin-left: -45px; bottom: -11px; } .target { position: relative; } .target img { display: block; height: auto; }
-.scene-row .gain { position: absolute; bottom: 160px; animation: popup-in .3s ease-out; } @keyframes popup-in { from { transform: scale(.5); opacity: 0; } }
+.scene-row .gain { position: absolute; bottom: 150px; animation: popup-in .3s ease-out; } @keyframes popup-in { from { transform: scale(.5); opacity: 0; } }
 .node-pick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; } .node-pick button { background: var(--card); border: 2px solid #a9793f; border-radius: 12px; padding: 5px 2px; } .node-pick img { height: 40px; max-width: 100%; object-fit: contain; display: block; margin: 0 auto; } .node-pick small { font-size: 12px; } .node-pick button[aria-pressed='true'] { background: #ffe08a; border-color: var(--wood); box-shadow: inset 0 0 0 2px #fff3c4; }
 .big svg { width: 28px; height: 28px; vertical-align: -6px; }
 
@@ -213,6 +213,7 @@ nav [aria-current] { color: #fff; background: #6b4526; } nav [aria-current] svg 
 .scene { position: fixed; left: 0; top: 0; width: 100%; height: calc(100% - 64px); object-fit: cover; z-index: 0; pointer-events: none; }
 .forest, .workshop { position: relative; } .forest > :not(.scene), .workshop > :not(.scene) { position: relative; z-index: 1; }
 .workshop > .stick { position: sticky; top: 8px; z-index: 2; background: var(--paper); border: 3px solid var(--wood); border-radius: 18px; box-shadow: inset 0 0 0 3px #e0b46d, 0 4px 0 #43291a55; padding: 12px 14px; margin: -12px 0 14px; } .stick .mats { margin-top: 8px; }
+.woods { background: #8cc255 url('/images/village_bg_empty.png') 55% 45% / max(100%, 1000px) auto; }
 .painted .woods { background: none; border: 0; } .painted .panel { width: calc(100% - 20px); max-width: 500px; margin: 8px auto 10px; border: 3px solid var(--wood); border-radius: 22px; box-shadow: inset 0 0 0 3px #e0b46d, 0 4px 0 #43291a55; } .forest .panel { background: var(--paper); }
 
 /* 이웃과 주고받기 */

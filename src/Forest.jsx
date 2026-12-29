@@ -4,7 +4,6 @@ import SceneBg from './SceneBg.jsx'
 import Avatar from './Avatar.jsx'
 import { Chips, NODES, Tool } from './nodes.jsx'
 import MatIcon from './MatIcon.jsx'
-import { Prop } from './World.jsx'
 
 const RESULT = { great: '대성공!', good: '좋아요!', miss: '아쉬워요' }
 
@@ -49,13 +48,6 @@ export default function Forest({ state, busy, onGather }) {
     <main className={`forest ${painted ? 'painted' : ''}`}>
       <SceneBg src="/images/star_forest_bg.png" onReady={() => setPainted(true)} />
       <div className="woods" aria-hidden="true">
-        {!painted && <svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice">
-          <rect width="400" height="200" fill="#cdeec0" />
-          <path d="M0 96Q60 70 120 90T250 84 400 92V200H0Z" fill="#a5d67e" />
-          {[[20, 118, 1.1], [78, 108, 0.95], [140, 112, 1], [205, 106, 0.9], [262, 112, 1.05], [322, 108, 0.95], [385, 116, 1.1]].map(([x, y, s], i) => <Prop key={x} kind={i % 2 ? 'oak' : 'pine'} x={x} y={y} size={s} />)}
-          <path d="M0 134Q100 112 200 128T400 124V200H0Z" fill="#8cc255" stroke="#5e8a35" strokeWidth="3" />
-          {[[-4, 170, 1.7, 'pine'], [58, 158, 1.3, 'oak'], [348, 158, 1.35, 'oak'], [404, 172, 1.7, 'pine'], [100, 178, 0.9, 'bush'], [300, 182, 0.9, 'rock'], [140, 160, 0.8, 'daisy'], [268, 164, 0.8, 'daisy'], [200, 186, 0.9, 'tuft']].map(([x, y, s, k]) => <Prop key={x} kind={k} x={x} y={y} size={s} />)}
-        </svg>}
         <div className="scene-row">
           {helper && <div className={`worker ${digging ? 'digging' : 'idle'}`}><i className="foot" /><div className="body"><Avatar character={helper} face={digging ? 'gather' : result ? 'happy' : running ? 'focus' : 'basic'} /></div></div>}
           <div className={`target ${digging ? 'hit' : ''}`}><img src={`/images/node_${node}.png`} alt="" style={{ width: NODES[node].width * 1.25 }} />{digging && <Chips id={node} />}</div>
