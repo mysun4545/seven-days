@@ -98,6 +98,7 @@ export default function Home({ state, bubble, busy, onSave, onExpand, onResident
             <div className="row nick"><input id="nick" value={name} minLength={2} maxLength={12} required onChange={(e) => setName(e.target.value)} /><button className="small" disabled={busy}>저장</button></div>
           </form>
           <div className="row"><button className="ghost" onClick={onLogout}>로그아웃</button><button className="primary" onClick={() => setMenu('')}>닫기</button></div>
+          <a className="link" href="#api">API 문서 보기</a>
           <p className="credit">비상업적 학습용 팬 창작이며, 일부 캐릭터의 권리는 원작사에 있습니다.</p>
         </Modal>
       )}

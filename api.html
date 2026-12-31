@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Starnest API 문서</title>
+<meta name="claude:search" content="스타네스트(Starnest) 마을 꾸미기 웹게임의 API 문서. Swagger처럼 서버 기능을 펼쳐 보내는 값, 받는 값, 예시 데이터를 표와 JSON으로 볼 수 있고 구글 시트 구조와 오류 코드도 나온다. 밤하늘 머리글과 별 둥지 로고, 양피지색 본문.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;700&family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#43291a;--soft:#6d4f36;--paper:#f8e8c6;--card:#fffaf0;--line:#d8b983;--wood:#6b4526;--read:#2f6fb8;--write:#3f7a28;--ai:#7a4bb0}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:64px}
+body{color-scheme:light;margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 'IBM Plex Sans KR',system-ui,sans-serif;word-break:keep-all;overflow-x:clip}
+h1,h2{font-family:Jua,'IBM Plex Sans KR',sans-serif;font-weight:400;line-height:1.15;margin:0}code{font:600 15px/1.4 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px solid #4773d1;outline-offset:2px}p{margin:0}
+main,.in{max-width:1000px;margin:0 auto;padding-inline:20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{color:#fff;background:radial-gradient(circle at 12% 28%,#ffffff66 1.3px,transparent 2px) 0 0/190px 150px,radial-gradient(circle at 70% 64%,#cfd8ff55 1px,transparent 1.6px) 0 0/130px 170px,linear-gradient(#11163f,#3a3478)}
+.top .in{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center;gap:24px;padding-block:34px 38px}.top h1{font-size:clamp(38px,7vw,52px);color:#ffe48f;margin-bottom:12px}.top p{max-width:46ch;color:#e6e9ff}.top .note{margin-top:14px;color:#ffe9a8}
+.nest{width:100%;max-width:380px;justify-self:center}.st{fill:#ffe27a}@media(max-width:640px){.top .in{grid-template-columns:minmax(0,1fr);gap:8px;padding-block:20px 28px}.nest{order:-1;max-width:230px}}
+.menu{position:sticky;top:0;z-index:2;background:var(--wood);color:#fff}.menu .in{display:flex;gap:4px;overflow-x:auto}.menu a{flex:none;color:#fff;text-decoration:none;padding:12px 12px;font-family:Jua,sans-serif}.menu a:hover{background:#8a5c36}
+</style>
+<header class="top"><div class="in"><div><h1>Starnest API</h1><p>AI 주민과 마을을 가꾸는 웹게임 스타네스트의 서버 기능 20개를 모았어요. 항목을 누르면 보내는 값과 받는 데이터를 볼 수 있어요.</p><p class="note">여기 보이는 데이터는 테스트용 예시예요.</p></div><svg class="nest" viewBox="0 0 360 124" aria-hidden="true"><path class="st" d="M36 56L39.0 63.0 46 66 39.0 69.0 36 76 33.0 69.0 26 66 33.0 63.0ZM86 24L89.6 32.4 98 36 89.6 39.6 86 48 82.4 39.6 74 36 82.4 32.4ZM274 24L277.6 32.4 286 36 277.6 39.6 274 48 270.4 39.6 262 36 270.4 32.4ZM324 56L327.0 63.0 334 66 327.0 69.0 324 76 321.0 69.0 314 66 321.0 63.0ZM154 57L158.5 67.5 169 72 158.5 76.5 154 87 149.5 76.5 139 72 149.5 67.5ZM206 57L210.5 67.5 221 72 210.5 76.5 206 87 201.5 76.5 191 72 201.5 67.5ZM180 21L187.5 38.5 205 46 187.5 53.5 180 71 172.5 53.5 155 46 172.5 38.5Z"/><path d="M118 80Q180 104 242 80 240 120 180 121 120 120 118 80Z" fill="#a8703d" stroke="#43291a" stroke-width="4" stroke-linejoin="round"/><path d="M128 92Q180 114 233 91M134 104Q182 118 228 102M140 86L156 114M168 92L186 119M200 93L190 118M224 87L208 114" fill="none" stroke="#dca866" stroke-width="4" stroke-linecap="round"/><path d="M122 84L104 74M239 83L257 72M130 104L114 108M230 104L247 109" fill="none" stroke="#d9a066" stroke-width="4" stroke-linecap="round"/></svg></div></header>
+<nav class="menu" aria-label="목차"><div class="in" id="menu"></div></nav>
+<style>
+h2{font-size:28px;margin:34px 0 12px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}h2 small{font:400 15px 'IBM Plex Sans KR',sans-serif;color:var(--soft)}h3{font-size:15px;margin:18px 0 6px}h3:first-child{margin-top:0}
+.key{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;margin-top:22px;font-size:15px}.key b::before{content:'';display:inline-block;width:14px;height:14px;border-radius:4px;background:var(--c);margin-right:7px;vertical-align:-2px}.key button{margin-left:auto;min-height:44px;padding:6px 16px;border:2px solid var(--wood);border-radius:10px;background:var(--card)}
+.read{--c:var(--read)}.write{--c:var(--write)}.ai{--c:var(--ai)}
+.op{border:2px solid var(--c);border-radius:10px;background:var(--card);margin-bottom:9px;overflow:hidden}.op>summary{list-style:none;cursor:pointer;min-height:50px;padding:7px 12px 7px 7px;display:flex;align-items:center;gap:4px 12px;background:color-mix(in srgb,var(--c) 10%,var(--card))}.op>summary::-webkit-details-marker{display:none}.op>summary:hover{background:color-mix(in srgb,var(--c) 18%,var(--card))}
+.m{background:var(--c);color:#fff;border-radius:6px;padding:4px 0;width:66px;text-align:center;font-size:14px;flex:none}.op>summary span{flex:1}.op>summary em{font-style:normal;font-weight:700;font-size:14px;color:var(--c)}.body{padding:16px;border-top:2px solid var(--c)}
+dl{margin:0}dl>div{display:grid;grid-template-columns:minmax(130px,240px) minmax(0,1fr);gap:2px 18px;padding:7px 0;border-bottom:1px solid #e6cfa2}dl>div:last-child{border:0}dd{margin:0}
+.res{border:2px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;margin-top:18px}.res header{display:flex;align-items:center;padding:6px 8px 6px 14px;background:#f3e2bd;font-weight:700}.res header div{margin-left:auto;display:flex}.res header button{min-height:44px;padding:4px 16px;border:2px solid var(--wood);background:#fff}.res header button:first-child{border-radius:8px 0 0 8px;border-right:0}.res header button:last-child{border-radius:0 8px 8px 0}.res header [aria-pressed=true]{background:var(--wood);color:#fff}
+pre{margin:0;padding:14px;max-height:420px;overflow:auto;background:#1d2340;color:#e8ebff;font:14px/1.55 ui-monospace,Consolas,monospace}.tb{max-height:460px;overflow:auto}.tb table{border-collapse:collapse;font-size:14px}.tb>table{width:100%}.tb th,.tb td{border:1px solid #e3cfa6;padding:6px 10px;text-align:left;vertical-align:top}.tb th{background:#fbf1da;white-space:nowrap}.tb td{min-width:64px;max-width:360px}.tb i,.none{color:var(--soft)}
+.sheet{background:var(--card);border:2px solid var(--line);border-radius:10px;margin-bottom:9px}.sheet summary{padding:12px 14px;cursor:pointer}.sheet summary span{margin-left:12px;color:var(--soft)}.sheet dl,.err{padding:4px 16px}.sheet dl{border-top:1px solid var(--line)}.err{background:var(--card);border:2px solid var(--line);border-radius:10px}.how{margin:28px 0 56px;color:var(--soft);max-width:68ch}
+@media(max-width:620px){main{padding-inline:12px}.op>summary{flex-wrap:wrap}.op>summary code{flex:1}.op>summary span{flex:1 0 100%;order:5;padding-left:4px;font-size:15px}.m{width:54px}dl>div{grid-template-columns:minmax(0,1fr)}.key button{margin-left:0}}
+</style>
+<main>
+<div class="key"><b class="read">보기만 해요</b><b class="write">데이터가 바뀌어요</b><b class="ai">Gemini AI를 써요</b><button id="all">모두 펼치기</button></div>
+<div id="ops"></div>
+<section id="data"><h2>데이터 구조<small>구글 시트 6개에 나눠 저장한다</small></h2><div id="sheets"></div></section>
+<section id="errors"><h2>오류 코드<small>실패하면 code와 message를 받는다</small></h2><dl class="err" id="errs"></dl></section>
+<p class="how">모든 요청은 Google Apps Script 주소 하나로 보내고, action 값으로 할 일을 구분해요. 구글 로그인으로 받은 출입증이 있어야 내 마을을 다룰 수 있고, 다른 유저의 이메일과 유저 번호는 보내지 않아요.</p>
+</main>
+<script>
+{
+const GROUPS = [
+  { title: "로그인", about: "구글 계정을 확인하고 출입증을 준다", list: [
+    {"action":"ping","method":"GET","kind":"read","name":"서버 상태 확인","lock":false,"params":[],"out":[["message","서버 인사말"],["version","서버 버전"],["time","서버 시각"]],"request":null,"data":{"message":"서버가 살아 있어요!","version":8,"time":"2026-12-31 15:00:00"}},
+    {"action":"login","method":"POST","kind":"write","name":"구글 소셜 로그인","lock":false,"params":[["idToken","구글이 발급한 로그인 증명"]],"out":[["token","6시간 동안 쓰는 출입증"],["user, village, ...","state와 같은 내 마을 전체"]],"request":{"action":"login","idToken":"(구글이 발급한 로그인 증명)"},"data":{"token":"(6시간 동안 쓰는 출입증)","state":"내 마을 전체 (state 항목과 같은 내용)"}},
+    {"action":"devLogin","method":"POST","kind":"write","name":"테스트 계정 로그인 (개발용)","lock":false,"params":[],"out":[["token","6시간 동안 쓰는 출입증"],["user, village, ...","state와 같은 내 마을 전체"]],"request":{"action":"devLogin"},"data":{"token":"(6시간 동안 쓰는 출입증)","state":"내 마을 전체 (state 항목과 같은 내용)"}},
+    {"action":"nickname","method":"POST","kind":"write","name":"닉네임 바꾸기","lock":true,"params":[["nickname","2~12자"]],"out":[["user, village, ...","state와 같은 내 마을 전체"]],"request":{"nickname":"별지기","action":"nickname","token":"(로그인하면 받는 출입증)"},"data":{"user":{"nickname":"별지기","streak":1,"cheers":0,"unread":0},"village, mats, ...":"나머지도 state 항목과 같은 내용"}}
+  ] },
+  { title: "마을", about: "내 마을을 보고 꾸민다", list: [
+    {"action":"state","method":"POST","kind":"read","name":"내 마을 전체 보기","lock":true,"params":[],"out":[["user","닉네임, 연속 출석, 받은 응원, 안 읽은 소식"],["village","땅 크기, 가구 배치, 꾸밈 점수"],["mats, furn","가진 재료와 가구"],["energy","기운"],["residents","주민과 친한 정도, 부탁"],["badges","업적 개수"],["catalog","재료와 가구 목록"]],"request":{"action":"state","token":"(로그인하면 받는 출입증)"},"data":{"user":{"nickname":"별지기","streak":1,"cheers":0,"unread":0},"village":{"land":0,"size":8,"layout":[{"key":"campfire","x":4,"y":4}],"comfort":5,"expandCost":{"wood":12,"stone":10}},"mats":{"wood":60,"leaf":60,"stone":60,"flower":20,"star":9},"furn":{"campfire":1,"bench":1},"energy":{"now":20,"max":20,"minutes":2},"residents":[{"charId":"rapi","name":"라피","personality":"침착하고 책임감이 강하지만 쉬는 날에는 베개를 놓지 않는 주민","greeting":"오늘은 쉬는 날이에요. ...베개는 신경 쓰지 마세요.","here":true,"images":{"basic":"rapi_basic.png","happy":"rapi_happy.png","tired":"rapi_tired.png","surprised":"rapi_surprised.png","focus":"rapi_focus.png"},"bond":{"points":0,"level":0,"name":"이웃","next":4},"quest":{"can":true}},{"charId":"arcana","name":"???","here":false,"hint":"꾸밈 점수 12점"},{"charId":"marian","name":"???","here":false,"hint":"꾸밈 점수 35점"},{"charId":"scarlet","name":"???","here":false,"hint":"업적 '부탁 해결사' 달성"}],"badges":{"got":0,"total":10},"catalog":{"materials":{"wood":{"name":"나뭇가지","weight":4},"leaf":{"name":"풀잎","weight":3},"stone":{"name":"조약돌","weight":3},"flower":{"name":"들꽃","weight":2},"star":{"name":"별 조각","weight":0}},"furniture":{"campfire":{"name":"모닥불","w":1,"d":1,"point":5,"cost":{"wood":4,"stone":4}},"bench":{"name":"통나무 의자","w":1,"d":1,"point":3,"cost":{"wood":3}},"table":{"name":"티 테이블","w":2,"d":2,"point":7,"cost":{"wood":9}},"fence":{"name":"울타리","w":1,"d":1,"point":2,"cost":{"wood":2}},"flowerbed":{"name":"꽃밭","w":1,"d":1,"point":4,"cost":{"flower":3,"leaf":2}},"tree":{"name":"어린 나무","w":1,"d":1,"point":4,"cost":{"wood":2,"leaf":5}},"shelf":{"name":"책장","w":1,"d":1,"point":7,"cost":{"wood":7,"leaf":3}},"lamp":{"name":"별빛 등불","w":1,"d":1,"point":9,"cost":{"stone":3,"star":1}},"well":{"name":"우물","w":1,"d":1,"point":10,"cost":{"stone":10,"wood":4}},"tent":{"name":"텐트","w":2,"d":2,"point":14,"cost":{"wood":8,"leaf":10}},"telescope":{"name":"별 망원경","w":1,"d":1,"point":15},"windmill":{"name":"바람개비 탑","w":1,"d":1,"point":20}}}}},
+    {"action":"saveLayout","method":"POST","kind":"ai","name":"가구 배치 저장","lock":true,"params":[["layout","가구 이름(key)과 놓을 칸(x, y)의 목록"]],"out":[["state","바뀐 뒤의 내 마을 전체"],["events","새로 달성한 업적과 이사 온 주민"],["comment","새 가구를 본 주민의 한마디"]],"request":{"layout":[{"key":"campfire","x":4,"y":4},{"key":"bench","x":3,"y":5}],"action":"saveLayout","token":"(로그인하면 받는 출입증)"},"data":{"state":"내 마을 전체 (state 항목과 같은 내용)","events":{"badges":[],"arrived":[]},"comment":{"charId":"rapi","text":"통나무 의자! 마을이 더 좋아졌어."}}},
+    {"action":"expand","method":"POST","kind":"write","name":"땅 넓히기","lock":true,"params":[],"out":[["state","바뀐 뒤의 내 마을 전체"],["events","새로 달성한 업적과 이사 온 주민"]],"request":{"action":"expand","token":"(로그인하면 받는 출입증)"},"data":{"state":"내 마을 전체 (state 항목과 같은 내용)","events":{"badges":[],"arrived":[]}}}
+  ] },
+  { title: "채집과 제작", about: "재료를 모아 가구를 만든다", list: [
+    {"action":"gather","method":"POST","kind":"write","name":"채집하기 (기운 1 사용)","lock":true,"params":[["quality","타이밍 결과. great 대성공 3개, good 성공 2개, miss 실패 1개"],["node","채집할 곳. rock 광석, tree 나무, bush 꽃덤불, log 통나무"]],"out":[["found","얻은 재료"],["state","바뀐 뒤의 내 마을 전체"],["events","새로 달성한 업적과 이사 온 주민"]],"request":{"quality":"good","node":"rock","action":"gather","token":"(로그인하면 받는 출입증)"},"data":{"state":"내 마을 전체 (state 항목과 같은 내용)","events":{"badges":[],"arrived":[]},"found":{"stone":2}}},
+    {"action":"craft","method":"POST","kind":"write","name":"가구 만들기","lock":true,"params":[["key","만들 가구 (state의 catalog.furniture 중 cost가 있는 것)"]],"out":[["state","바뀐 뒤의 내 마을 전체"],["events","새로 달성한 업적과 이사 온 주민"]],"request":{"key":"bench","action":"craft","token":"(로그인하면 받는 출입증)"},"data":{"state":"내 마을 전체 (state 항목과 같은 내용)","events":{"badges":[],"arrived":[]}}}
+  ] },
+  { title: "AI 주민", about: "Gemini가 주민의 말을 쓴다", list: [
+    {"action":"talk","method":"POST","kind":"ai","name":"주민과 대화하기","lock":true,"params":[["charId","우리 마을 주민"],["message","할 말, 200자까지"]],"out":[["line","주민의 대답"]],"request":{"charId":"rapi","message":"안녕! 오늘 기분 어때?","action":"talk","token":"(로그인하면 받는 출입증)"},"data":{"line":"좋아요. 오늘은 베개를 말리기 좋은 날씨거든요."}},
+    {"action":"askQuest","method":"POST","kind":"ai","name":"부탁 받기","lock":true,"params":[["charId","우리 마을 주민"]],"out":[["state","바뀐 뒤의 내 마을 전체"],["events","새로 달성한 업적과 이사 온 주민"]],"request":{"charId":"rapi","action":"askQuest","token":"(로그인하면 받는 출입증)"},"data":{"state":"내 마을 전체 (state 항목과 같은 내용)","events":{"badges":[],"arrived":[]}}},
+    {"action":"doneQuest","method":"POST","kind":"ai","name":"부탁 들어주기","lock":true,"params":[["charId","우리 마을 주민"]],"out":[["memory","도감에 남는 추억"],["reward","받은 재료"],["state","바뀐 뒤의 내 마을 전체"],["events","새로 달성한 업적과 이사 온 주민"]],"request":{"charId":"rapi","action":"doneQuest","token":"(로그인하면 받는 출입증)"},"data":{"state":"내 마을 전체 (state 항목과 같은 내용)","events":{"badges":[{"key":"first_quest","name":"첫 부탁","gift":""}],"arrived":[]},"memory":{"charId":"rapi","title":"라피의 부탁: 조약돌","text":"친구 덕분에 조약돌을 얻었다. 오래 기억하고 싶은 날이다."},"reward":{"leaf":3,"star":1}}},
+    {"action":"skipQuest","method":"POST","kind":"write","name":"부탁 넘기기","lock":true,"params":[["charId","우리 마을 주민"]],"out":[["state","바뀐 뒤의 내 마을 전체"],["events","새로 달성한 업적과 이사 온 주민"]],"request":{"charId":"rapi","action":"skipQuest","token":"(로그인하면 받는 출입증)"},"data":{"state":"내 마을 전체 (state 항목과 같은 내용)","events":{"badges":[],"arrived":[]}}}
+  ] },
+  { title: "이웃", about: "다른 유저와 교류한다", list: [
+    {"action":"neighbors","method":"POST","kind":"read","name":"이웃 마을 목록","lock":true,"params":[],"out":[["list","공개 번호, 닉네임, 꾸밈 점수, 응원 수, 내 마을인지, 오늘 응원했는지"]],"request":{"action":"neighbors","token":"(로그인하면 받는 출입증)"},"data":{"list":[{"code":"ec6650af","nickname":"달토끼 (NPC)","comfort":66,"cheers":0,"me":false,"cheered":false},{"code":"497cad0c","nickname":"별사탕 (NPC)","comfort":31,"cheers":0,"me":false,"cheered":false},{"code":"ea838544","nickname":"구름빵 (NPC)","comfort":26,"cheers":0,"me":false,"cheered":false},{"code":"0887b1e7","nickname":"별지기","comfort":8,"cheers":0,"me":true,"cheered":false}]}},
+    {"action":"visit","method":"POST","kind":"read","name":"이웃 마을 구경하기","lock":true,"params":[["code","이웃 마을의 공개 번호"]],"out":[["code, nickname, cheers","이웃의 공개 번호, 닉네임, 받은 응원 수"],["village","이웃의 땅과 가구 배치"],["residents","이웃 마을 주민"],["left","오늘 남은 선물과 나들이 횟수, 한 번에 보낼 수 있는 재료 수"]],"request":{"code":"ec6650af","action":"visit","token":"(로그인하면 받는 출입증)"},"data":{"code":"ec6650af","nickname":"달토끼 (NPC)","cheers":0,"village":{"size":11,"layout":[{"key":"tent","x":1,"y":1},{"key":"campfire","x":4,"y":4},{"key":"table","x":7,"y":2},{"key":"lamp","x":3,"y":7},{"key":"flowerbed","x":6,"y":7},{"key":"tree","x":9,"y":5},{"key":"well","x":8,"y":9},{"key":"flowerbed","x":1,"y":6},{"key":"lamp","x":10,"y":1}],"comfort":66},"residents":[{"charId":"rapi","name":"라피","personality":"침착하고 책임감이 강하지만 쉬는 날에는 베개를 놓지 않는 주민","greeting":"오늘은 쉬는 날이에요. ...베개는 신경 쓰지 마세요.","here":true,"images":{"basic":"rapi_basic.png","happy":"rapi_happy.png","tired":"rapi_tired.png","surprised":"rapi_surprised.png","focus":"rapi_focus.png"}},{"charId":"arcana","name":"아르카나","personality":"처음 보는 사람에게도 먼저 손을 흔드는 다정하고 명랑한 주민","greeting":"안녕하세요! 멀리서 등불이 보여서 와봤어요. 여기 정말 예쁘네요!","here":true,"images":{"basic":"arcana_basic.png","happy":"","tired":"","surprised":"","focus":""}},{"charId":"marian","name":"마리안","personality":"차분하고 우아하지만 달콤한 간식 앞에서는 약해지는 주민","greeting":"초대해 주셔서 고마워요. 티 테이블이 있다면 매일 차를 끓여 드릴게요.","here":true,"images":{"basic":"marian_basic.png","happy":"","tired":"","surprised":"","focus":""}}],"left":{"gifts":3,"trips":3,"giftMax":5}}},
+    {"action":"cheer","method":"POST","kind":"write","name":"응원하기 (하루 한 번)","lock":true,"params":[["code","이웃 마을의 공개 번호"]],"out":[["cheers","이웃이 받은 응원 수"],["state","바뀐 뒤의 내 마을 전체"],["events","새로 달성한 업적과 이사 온 주민"]],"request":{"code":"ec6650af","action":"cheer","token":"(로그인하면 받는 출입증)"},"data":{"state":"내 마을 전체 (state 항목과 같은 내용)","events":{"badges":[],"arrived":[]},"cheers":1}},
+    {"action":"gift","method":"POST","kind":"write","name":"재료 선물하기 (하루 3번)","lock":true,"params":[["code","이웃 마을의 공개 번호"],["key","보낼 재료. wood, leaf, stone, flower, star"],["n","개수, 1~5개"]],"out":[["left","오늘 남은 횟수"],["state","바뀐 뒤의 내 마을 전체"],["events","새로 달성한 업적과 이사 온 주민"]],"request":{"code":"ec6650af","key":"flower","n":1,"action":"gift","token":"(로그인하면 받는 출입증)"},"data":{"state":"내 마을 전체 (state 항목과 같은 내용)","events":{"badges":[],"arrived":[]},"left":{"gifts":2,"trips":3,"giftMax":5}}},
+    {"action":"trip","method":"POST","kind":"ai","name":"주민 나들이 보내기 (하루 3번)","lock":true,"params":[["code","이웃 마을의 공개 번호"],["charId","우리 마을 주민"]],"out":[["memory","두 마을 도감에 남는 이야기"],["left","오늘 남은 횟수"],["state","바뀐 뒤의 내 마을 전체"],["events","새로 달성한 업적과 이사 온 주민"]],"request":{"code":"ec6650af","charId":"rapi","action":"trip","token":"(로그인하면 받는 출입증)"},"data":{"state":"내 마을 전체 (state 항목과 같은 내용)","events":{"badges":[],"arrived":[]},"memory":{"charId":"rapi","title":"라피의 나들이","text":"라피는 이웃 마을에서 마리안을 만났다. 둘은 해가 질 때까지 마을을 구경하고, 다음에 또 만나기로 약속했다.","friend":{"charId":"marian","name":"마리안","personality":"차분하고 우아하지만 달콤한 간식 앞에서는 약해지는 주민","greeting":"초대해 주셔서 고마워요. 티 테이블이 있다면 매일 차를 끓여 드릴게요.","here":true,"images":{"basic":"marian_basic.png","happy":"","tired":"","surprised":"","focus":""}}},"left":{"gifts":2,"trips":0,"giftMax":5}}}
+  ] },
+  { title: "기록", about: "모은 추억과 소식을 본다", list: [
+    {"action":"dex","method":"POST","kind":"read","name":"도감 보기","lock":true,"params":[],"out":[["memories","주민과 쌓은 추억"],["residents","만난 주민과 친한 정도"],["badges","업적과 진행 정도"],["furniture, materials","모아 본 가구와 재료"],["progress","도감을 채운 정도"]],"request":{"action":"dex","token":"(로그인하면 받는 출입증)"},"data":{"furniture":[{"key":"campfire","got":true},{"key":"bench","got":true},{"key":"table","got":false},{"key":"fence","got":false},{"key":"flowerbed","got":false},{"key":"tree","got":false},{"key":"shelf","got":false},{"key":"lamp","got":false},{"key":"well","got":false},{"key":"tent","got":false},{"key":"telescope","got":false},{"key":"windmill","got":false}],"materials":[{"key":"wood","got":true},{"key":"leaf","got":true},{"key":"stone","got":true},{"key":"flower","got":true},{"key":"star","got":true}],"residents":[{"charId":"rapi","name":"라피","personality":"침착하고 책임감이 강하지만 쉬는 날에는 베개를 놓지 않는 주민","greeting":"오늘은 쉬는 날이에요. ...베개는 신경 쓰지 마세요.","here":true,"images":{"basic":"rapi_basic.png","happy":"rapi_happy.png","tired":"rapi_tired.png","surprised":"rapi_surprised.png","focus":"rapi_focus.png"},"bond":{"points":5,"level":1,"name":"친구","next":10},"favorite":"별빛 등불"},{"charId":"arcana","name":"???","here":false,"hint":"꾸밈 점수 12점"},{"charId":"marian","name":"???","here":false,"hint":"꾸밈 점수 35점"},{"charId":"scarlet","name":"???","here":false,"hint":"업적 '부탁 해결사' 달성"}],"badges":[{"key":"first_quest","name":"첫 부탁","hint":"주민의 부탁을 한 번 들어주기","got":true,"now":1,"goal":1,"reward":""},{"key":"helper","name":"부탁 해결사","hint":"주민의 부탁을 5번 들어주기","got":false,"now":1,"goal":5,"reward":"새 주민"},{"key":"star_catcher","name":"별 수집가","hint":"채집에서 대성공 10번 하기","got":false,"now":0,"goal":10,"reward":""},{"key":"craftsman","name":"손재주꾼","hint":"가구를 10개 만들기","got":false,"now":1,"goal":10,"reward":"별 망원경"},{"key":"furniture_fan","name":"가구 박사","hint":"공방 가구를 10종 모두 만들기","got":false,"now":2,"goal":10,"reward":"바람개비 탑"},{"key":"best_friend","name":"단짝 친구","hint":"주민 한 명과 단짝이 되기","got":false,"now":5,"goal":10,"reward":""},{"key":"wide_land","name":"넓은 마을","hint":"땅을 끝까지 넓히기","got":false,"now":1,"goal":2,"reward":""},{"key":"kind_neighbor","name":"다정한 이웃","hint":"이웃 마을을 3번 응원하기","got":false,"now":1,"goal":3,"reward":""},{"key":"giver","name":"나눔의 기쁨","hint":"이웃에게 선물 3번 보내기","got":false,"now":1,"goal":3,"reward":""},{"key":"traveler","name":"발 넓은 마을","hint":"주민을 이웃 마을에 3번 나들이 보내기","got":false,"now":1,"goal":3,"reward":""}],"memories":[{"charId":"rapi","title":"라피의 나들이: 달토끼 (NPC)의 마을","text":"라피는 이웃 마을에서 마리안을 만났다. 둘은 해가 질 때까지 마을을 구경하고, 다음에 또 만나기로 약속했다.","date":"2026-12-31"},{"charId":"rapi","title":"라피의 부탁: 조약돌","text":"친구 덕분에 조약돌을 얻었다. 오래 기억하고 싶은 날이다.","date":"2026-12-31"}],"progress":{"got":9,"total":31}}},
+    {"action":"news","method":"POST","kind":"read","name":"소식함 보기 (읽음 처리)","lock":true,"params":[],"out":[["list","받은 응원, 선물, 나들이"],["fresh","새로 온 소식 수"]],"request":{"action":"news","token":"(로그인하면 받는 출입증)"},"data":{"list":[{"type":"gift","nickname":"달토끼 (NPC)","code":"ec6650af","data":{"key":"leaf","n":2},"at":"12-31 15:01"},{"type":"cheer","nickname":"달토끼 (NPC)","code":"ec6650af","data":{},"at":"12-31 15:01"}],"fresh":2}}
+  ] }
+]
+const SHEETS = [
+  ["users","유저 한 명이 한 줄",[["userId","유저 번호 (구글 계정 고유번호), 기본키"],["email","구글 이메일"],["nickname","게임 속 이름"],["createdAt","가입한 시각"],["lastLogin","마지막 접속일"],["streak","연속 출석 일수"],["clears","예전 7일 게임을 끝낸 횟수, 지금은 쓰지 않음"],["code","이웃에게 보여주는 공개 번호"],["land","땅 넓이 단계 (0, 1, 2)"],["mats","가진 재료 개수"],["furn","가진 가구 개수"],["layout","가구를 놓은 위치"],["energy","채집 기운, 최대 20"],["energyAt","기운을 마지막으로 계산한 시각"],["best","지금까지 가장 높은 꾸밈 점수, 주민이 이사 오는 기준"],["cheers","받은 응원 수"],["stats","활동 횟수 (부탁, 대성공, 제작, 응원, 선물, 나들이), 업적 계산에 사용"],["badges","달성한 업적"],["bonds","주민마다 친한 정도"],["quests","진행 중인 부탁과 다음 부탁까지 기다릴 시각"],["unread","안 읽은 소식 수"]]],
+  ["characters","주민의 성격과 그림",[["charId","주민 번호, 기본키"],["name","이름"],["personality","Gemini에게 알려주는 성격"],["speech","Gemini에게 알려주는 말투"],["greeting","이사 왔을 때 하는 첫인사"],["imgBasic","기본 그림 파일"],["imgHappy","기쁜 표정 그림"],["imgTired","지친 표정 그림"],["enabled","TRUE인 주민만 게임에 나옴"],["imgSurprised","놀란 표정 그림"],["imgFocus","집중한 표정 그림"],["unlock","이사 오는 조건. comfort:12는 꾸밈 점수 12점, badge:helper는 업적 달성"],["favorite","좋아하는 가구"]]],
+  ["collection","도감에 남는 추억",[["userId","누구의 추억인지 (유저 번호)"],["type","종류, 추억은 memory"],["key","추억 번호. q: 부탁, s: 비밀 이야기, t: 나들이"],["charId","어느 주민과의 추억인지 (주민 번호)"],["title","제목"],["text","내용"],["createdAt","남긴 시각"]]],
+  ["chat_logs","주민과 나눈 대화",[["runId","대화방 번호 (유저 번호 + 주민 번호)"],["userId","대화한 유저 번호"],["role","말한 사람. user 유저, character 주민"],["text","말한 내용"],["createdAt","말한 시각"]]],
+  ["cheers","하루 한 번 보내는 응원",[["fromUser","응원한 유저 번호"],["toUser","응원받은 유저 번호"],["date","응원한 날"]]],
+  ["social","선물, 나들이, 응원 소식",[["type","소식 종류. cheer 응원, gift 선물, trip 나들이"],["fromUser","보낸 유저 번호"],["toUser","받은 유저 번호"],["data","자세한 내용 (보낸 재료와 개수, 만난 주민)"],["date","보낸 날, 하루 횟수를 셀 때 사용"],["createdAt","보낸 시각"]]]
+]
+const ERRORS = [["AUTH","로그인하지 않았거나, 출입증이 만료됐거나, 이 앱의 구글 로그인이 아님"],["BAD_INPUT","보낸 값이 올바르지 않음 (닉네임 길이, 빈 말, 없는 마을이나 가구, 아직 안 온 주민, 내 마을에 응원이나 선물)"],["BAD_LAYOUT","가구가 겹치거나, 땅 밖에 있거나, 가진 것보다 많거나, 없는 가구임"],["NO_ENERGY","채집할 기운이 없음, 2분에 1씩 참"],["NOT_ENOUGH","재료가 모자라거나 부탁받은 것이 아직 준비되지 않음"],["MAX_LAND","이미 가장 넓은 땅임"],["NOT_YET","지금은 받을 부탁이 없음, 5분 뒤에 다시 가능"],["NO_QUEST","들어주거나 넘길 부탁이 없음"],["CONFLICT","이미 부탁을 받았음, 두 번 눌렀을 때"],["ALREADY","오늘은 이미 응원한 마을임"],["LIMIT","오늘 보낼 수 있는 선물이나 나들이를 다 씀"],["CHAT_LIMIT","오늘 AI 대화 횟수를 다 씀, 하루 60번"],["BUSY","접속이 몰려 잠시 뒤 다시 시도해야 함"],["BAD_JSON","요청이 JSON 형식이 아님"],["BAD_ACTION","없는 기능을 요청함"],["FORBIDDEN","개발 모드가 꺼져 있어 테스트 로그인을 쓸 수 없음"],["CONFIG","서버 설정이 빠짐 (구글 Client ID, 시트, 캐릭터)"],["SERVER_ERROR","예상하지 못한 서버 오류"]]
+const IDS = ['login', 'village', 'craft', 'ai', 'neighbor', 'log'], KIND = { read: '조회', write: '변경', ai: 'AI' }
+const $ = (id) => document.getElementById(id)
+const esc = (v) => String(v).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';')
+const word = (v) => v === null || v === undefined || v === '' ? '없음' : v === true ? '예' : v === false ? '아니오' : esc(v)
+const dl = (list) => list.map(([k, v]) => '<div><dt><code>' + esc(k) + '</code></dt><dd>' + esc(v) + '</dd></div>').join('')
+// 받은 데이터를 표로 풀어서 보여준다
+const table = (v) => {
+  if (v === null || typeof v !== 'object') return word(v)
+  const keys = Object.keys(v)
+  if (!keys.length) return '<i>비어 있음</i>'
+  if (!Array.isArray(v)) return '<table>' + keys.map((k) => '<tr><th>' + esc(k) + '</th><td>' + table(v[k]) + '</td></tr>').join('') + '</table>'
+  if (typeof v[0] !== 'object') return v.map(word).join(', ')
+  const cols = [...new Set(v.flatMap(Object.keys))]
+  return '<table><tr>' + cols.map((c) => '<th>' + esc(c) + '</th>').join('') + '</tr>' + v.map((r) => '<tr>' + cols.map((c) => '<td>' + (c in r ? table(r[c]) : '') + '</td>').join('') + '</tr>').join('') + '</table>'
+}
+const json = (v) => '<pre tabindex="0">' + esc(JSON.stringify(v, null, 2)) + '</pre>'
+const find = {}
+GROUPS.forEach((g) => g.list.forEach((o) => { find[o.action] = o }))
+
+$('menu').innerHTML = GROUPS.map((g, i) => '<a href="#' + IDS[i] + '">' + g.title + '</a>').join('') + '<a href="#data">데이터 구조</a><a href="#errors">오류 코드</a>'
+$('ops').innerHTML = GROUPS.map((g, i) => '<section id="' + IDS[i] + '"><h2>' + g.title + '<small>' + g.about + '</small></h2>' + g.list.map((o) =>
+  '<details class="op ' + o.kind + '" data-op="' + o.action + '"' + (o.action === 'state' ? ' open' : '') + '><summary><b class="m">' + o.method + '</b><code>' + o.action + '</code><span>' + o.name + '</span><em>' + KIND[o.kind] + (o.lock ? ', 로그인 필요' : '') + '</em></summary><div class="body">' +
+  '<h3>보내는 값</h3>' + (o.params.length ? '<dl>' + dl(o.params) + '</dl>' : '<p class="none">없어요.</p>') + '<h3>받는 값</h3><dl>' + dl(o.out) + '</dl>' +
+  (o.request ? '<h3>요청 예시</h3>' + json(o.request) : '') +
+  '<div class="res"><header>받은 데이터 예시<div role="group" aria-label="보는 방법"><button aria-pressed="true" data-v="table">표</button><button aria-pressed="false" data-v="json">JSON</button></div></header><div class="tb" tabindex="0">' + table(o.data) + '</div></div></div></details>').join('') + '</section>').join('')
+$('sheets').innerHTML = SHEETS.map(([n, about, cols], i) => '<details class="sheet"' + (i ? '' : ' open') + '><summary><code>' + n + '</code><span>' + about + '</span></summary><dl>' + dl(cols) + '</dl></details>').join('')
+$('errs').innerHTML = dl(ERRORS)
+
+$('ops').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-v]')
+  if (!b) return
+  const o = find[b.closest('.op').dataset.op], box = b.closest('.res').querySelector('.tb')
+  b.parentNode.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b))
+  box.innerHTML = b.dataset.v === 'json' ? json(o.data) : table(o.data)
+})
+// 앱스스크립트 안에서는 #주소 이동이 안 되어서 직접 스크롤한다
+$('menu').addEventListener('click', (e) => {
+  const a = e.target.closest('a')
+  if (!a) return
+  e.preventDefault()
+  $(a.getAttribute('href').slice(1)).scrollIntoView({ behavior: 'smooth' })
+})
+$('all').addEventListener('click', () => {
+  const list = [...document.querySelectorAll('.op, .sheet')], open = list.some((x) => !x.open)
+  list.forEach((x) => { x.open = open })
+  $('all').textContent = open ? '모두 접기' : '모두 펼치기'
+})
+}
+</script>
+</body>
+</html>

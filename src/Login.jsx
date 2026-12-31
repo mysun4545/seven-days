@@ -11,6 +11,17 @@ const random = seeded(7)
 const STARS = Array.from({ length: 70 }, () => [random() * 100, random() * 31, 1.5 + random() * 2.5, -random() * 4])
 const FLIES = Array.from({ length: 22 }, () => [random() * 100, 48 + random() * 48, -random() * 8, 5 + random() * 5])
 
+// 로고: 별들이 하나씩 켜지며 둥지로 모여든다
+const star = (x, y, r) => `M${x} ${y - r}L${x + r * 0.3} ${y - r * 0.3} ${x + r} ${y} ${x + r * 0.3} ${y + r * 0.3} ${x} ${y + r} ${x - r * 0.3} ${y + r * 0.3} ${x - r} ${y} ${x - r * 0.3} ${y - r * 0.3}Z`
+const Nest = () => (
+  <svg className="nest" viewBox="0 0 360 124" aria-hidden="true">
+    {[[36, 66, 10], [86, 36, 12], [274, 36, 12], [324, 66, 10], [154, 72, 15], [206, 72, 15], [180, 46, 25]].map(([x, y, r], i) => <path key={i} className="star" style={{ animationDelay: `${0.25 + i * 0.22}s` }} d={star(x, y, r)} />)}
+    <path d="M118 80Q180 104 242 80 240 120 180 121 120 120 118 80Z" fill="#a8703d" stroke="#43291a" strokeWidth="4" strokeLinejoin="round" />
+    <path d="M128 92Q180 114 233 91M134 104Q182 118 228 102M140 86L156 114M168 92L186 119M200 93L190 118M224 87L208 114" fill="none" stroke="#dca866" strokeWidth="4" strokeLinecap="round" />
+    <path d="M122 84L104 74M239 83L257 72M130 104L114 108M230 104L247 109" fill="none" stroke="#43291a" strokeWidth="4" strokeLinecap="round" />
+  </svg>
+)
+
 export default function Login({ busy, onLogin }) {
   const button = useRef(null)
   const login = useRef(onLogin)
@@ -44,15 +55,10 @@ export default function Login({ busy, onLogin }) {
       </div>
 
       <header>
-        {/* 일곱 밤을 뜻하는 별 일곱 개가 차례로 켜진다 */}
-        <svg className="seven" viewBox="0 0 360 84" aria-hidden="true">
-          {Array.from({ length: 7 }, (_, i) => {
-            const x = 30 + i * 50, y = 62 - 42 * Math.sin((Math.PI * (i + 0.5)) / 7), r = i === 3 ? 19 : 13
-            return <path key={i} style={{ animationDelay: `${0.25 + i * 0.22}s` }} d={`M${x} ${y - r}L${x + r * 0.3} ${y - r * 0.3} ${x + r} ${y} ${x + r * 0.3} ${y + r * 0.3} ${x} ${y + r} ${x - r * 0.3} ${y + r * 0.3} ${x - r} ${y} ${x - r * 0.3} ${y - r * 0.3}Z`} />
-          })}
-        </svg>
-        <h1>일곱밤</h1>
-        <p className="subtitle">별이 뜨는 마을 이야기</p>
+        <Nest />
+        <h1>Starnest</h1>
+        <p className="hangul">스타네스트</p>
+        <p className="subtitle">별이 내려앉은 우리 마을</p>
       </header>
 
       <div className="cast" aria-hidden="true">

@@ -1,0 +1,28 @@
+/* API 문서 (#api) */
+.docs { --read: #2f6fb8; --write: #3f7a28; --ai: #7a4bb0; min-height: 100dvh; background: var(--paper); line-height: 1.55; }
+.docs code { font: 600 15px/1.4 ui-monospace, Consolas, 'D2Coding', monospace; overflow-wrap: anywhere; }
+.docs-top { background: #1a2150; color: #fff; padding: 22px max(20px, calc(50% - 480px)) 26px; display: grid; gap: 8px; }
+.docs-top h1 { font-size: 42px; color: #ffe48f; } .docs-top p { max-width: 62ch; color: #dfe3ff; }
+.docs-top .back { justify-self: start; color: #fff; padding: 6px 0; } .docs-top ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 6px; }
+.docs-top li::before { content: ''; display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 8px; background: #8a90b8; } .docs-top li.on::before { background: #8fe06a; }
+.docs main { max-width: 1000px; margin: 0 auto; padding: 8px 20px 56px; } .docs section { min-width: 0; }
+.docs h2 { font-size: 26px; margin: 30px 0 10px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; } .docs h2 small { font: 400 15px 'IBM Plex Sans KR', sans-serif; color: var(--soft); }
+.docs h4 { font-size: 15px; margin: 4px 0 6px; } .docs h4:not(:first-child) { margin-top: 18px; }
+.op { --c: var(--read); border: 2px solid var(--c); border-radius: 10px; background: var(--card); margin-bottom: 9px; overflow: hidden; } .op.write { --c: var(--write); } .op.ai { --c: var(--ai); }
+.op-head { width: 100%; min-height: 50px; padding: 7px 12px 7px 7px; display: flex; align-items: center; gap: 12px; text-align: left; background: color-mix(in srgb, var(--c) 10%, var(--card)); } .op-head:hover { background: color-mix(in srgb, var(--c) 18%, var(--card)); }
+.method { background: var(--c); color: #fff; border-radius: 6px; padding: 5px 0; width: 66px; text-align: center; font-size: 14px; flex: none; } .op-head span { flex: 1; min-width: 0; } .op-head em { font-style: normal; font-weight: 700; font-size: 14px; color: var(--c); flex: none; }
+.op-head svg { width: 20px; height: 20px; fill: none; stroke: var(--soft); stroke-width: 1.8; flex: none; }
+.op-body { padding: 16px; border-top: 2px solid var(--c); }
+.param { display: grid; grid-template-columns: minmax(150px, 260px) minmax(0, 1fr); gap: 6px 18px; align-items: center; padding: 6px 0; } .param small { display: block; font-size: 14px; color: var(--soft); }
+.param input, .param select, .param textarea { width: 100%; min-height: 44px; padding: 8px 12px; border: 2px solid #a9793f; border-radius: 8px; background: #fff; color: var(--ink); } .param textarea { font: 14px/1.5 ui-monospace, Consolas, monospace; }
+.docs .none { color: var(--soft); font-size: 15px; } .tip { margin-top: 16px; padding: 9px 13px; border-radius: 8px; background: #ffefc2; font-size: 15px; }
+.run { margin-top: 14px; min-height: 46px; padding: 8px 26px; border-radius: 10px; background: var(--c); color: #fff; font-weight: 700; } .run:disabled { background: #857a6d; }
+.docs dl > div { display: grid; grid-template-columns: minmax(130px, 260px) minmax(0, 1fr); gap: 4px 18px; padding: 6px 0; border-bottom: 1px solid #e6cfa2; } .docs dl > div:last-child { border: 0; }
+.result { margin-top: 18px; border: 2px solid var(--line); border-radius: 10px; overflow: hidden; background: #fff; } .result > header { display: flex; align-items: center; gap: 12px; padding: 8px 12px; background: #f3e2bd; } .result > header div { margin-left: auto; display: flex; } .result > p { padding: 12px; }
+.result header button { min-height: 36px; padding: 4px 16px; border: 2px solid var(--wood); background: #fff; } .result header button:first-child { border-radius: 8px 0 0 8px; border-right: 0; } .result header button:last-child { border-radius: 0 8px 8px 0; } .result header button[aria-pressed='true'] { background: var(--wood); color: #fff; }
+.good { color: #2f6119; } .bad { color: #a52a20; } .result pre { margin: 0; padding: 14px; max-height: 460px; overflow: auto; background: #1d2340; color: #e8ebff; font: 14px/1.55 ui-monospace, Consolas, monospace; white-space: pre; }
+.result .table { max-height: 520px; overflow: auto; } .result table { border-collapse: collapse; font-size: 14px; } .result .table > table { width: 100%; } .result th, .result td { border: 1px solid #e3cfa6; padding: 6px 10px; text-align: left; vertical-align: top; font-variant-numeric: tabular-nums; } .result th { background: #fbf1da; font-weight: 700; white-space: nowrap; } .result td { min-width: 60px; } .result .rows td { max-width: 340px; } .result i { color: var(--soft); }
+.result details { border-top: 2px solid var(--line); } .result summary { padding: 9px 12px; cursor: pointer; font-size: 15px; }
+.sheet { background: var(--card); border: 2px solid var(--line); border-radius: 10px; margin-bottom: 8px; } .sheet summary { padding: 11px 14px; cursor: pointer; } .sheet summary span { margin-left: 14px; color: var(--soft); } .sheet dl { padding: 4px 16px 10px; border-top: 1px solid var(--line); }
+.errors { background: var(--card); border: 2px solid var(--line); border-radius: 10px; padding: 6px 16px; } .how { margin-top: 26px; font-size: 15px; color: var(--soft); max-width: 70ch; }
+@media (max-width: 620px) { .docs main { padding: 4px 12px 40px; } .op-head { flex-wrap: wrap; gap: 2px 10px; } .op-head code { flex: 1; } .op-head svg { display: none; } .op-head span { flex: 1 0 100%; order: 5; padding-left: 4px; font-size: 15px; } .method { width: 54px; } .param, .docs dl > div { grid-template-columns: minmax(0, 1fr); gap: 2px; } }

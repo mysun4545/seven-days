@@ -5,7 +5,7 @@ const colorOf = (id) => COLORS[[...id].reduce((sum, ch) => sum + ch.charCodeAt(0
 
 // 표정 그림 찾기: 시트에 적힌 파일 -> /images/이름_표정.png -> 기본 표정 순서.
 // 새 캐릭터도 arcana_happy.png처럼 이름만 맞춰 /images에 넣으면 표정이 자동으로 바뀐다
-const FILE = { happy: 'happy', tired: 'tired', surprised: 'surprised', focus: 'focused', walk: 'walk', gather: 'gather' }
+const FILE = { happy: 'happy', tired: 'tired', surprised: 'surprised', focus: 'focused', walk: 'walk', walk2: 'walk2', gather: 'gather' }
 const missing = new Set() // 없는 파일은 다시 찾지 않는다
 const pictures = (images, face) => {
   const list = [], basic = images.basic
@@ -18,11 +18,16 @@ const pictures = (images, face) => {
 
 // 동작이 바뀔 때 깜빡이지 않게 그림을 미리 받아 둔다
 const loaded = new Set()
-export const preload = (character) => ['walk', 'gather', 'happy'].forEach((face) => {
+const ready = new Set()
+const poseFile = (character, face) => /_basic\.png$/.test(character.images?.basic || '') ? `/images/${character.images.basic.replace('_basic.', `_${FILE[face]}.`)}` : ''
+// 두 번째 걷기 그림(이름_walk2.png)처럼 있어도 되고 없어도 되는 그림이 있는지
+export const hasPose = (character, face) => ready.has(poseFile(character, face))
+export const preload = (character) => ['walk', 'walk2', 'gather', 'happy'].forEach((face) => {
   const src = pictures(character.images || {}, face)[0]
   if (!src || loaded.has(src)) return
   loaded.add(src)
   const img = new Image()
+  img.onload = () => ready.add(src)
   img.onerror = () => missing.add(src)
   img.src = src
 })

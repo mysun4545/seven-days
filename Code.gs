@@ -1,5 +1,5 @@
 /**
- * 일곱밤 - Apps Script 서버 (AI 주민이 사는 마을 키우기)
+ * 스타네스트 - Apps Script 서버 (AI 주민이 사는 마을 키우기)
  *
  * 코드를 새로 붙여넣은 뒤 setup을 한 번 실행하세요. 기존 유저와 캐릭터는 그대로 남습니다.
  *
@@ -181,8 +181,17 @@ function testGemini() {
 
 // ───────────── 3. 요청 받는 곳 ─────────────
 
-function doGet() {
-  return respond_(function () { return { message: '서버가 살아 있어요!', version: 6, time: now_() }; });
+/** 배포 주소를 브라우저로 열면 API 문서(api.html)를 보여준다. 주소 끝에 ?ping=1 을 붙이면 서버 상태만 알려준다 */
+function doGet(e) {
+  if (!(e && e.parameter && e.parameter.ping)) {
+    try {
+      return HtmlService.createHtmlOutputFromFile('api').setTitle('Starnest API 문서')
+        .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+    } catch (err) {
+      console.warn('api.html 파일이 없어서 서버 상태만 보여줍니다: ' + err.message);
+    }
+  }
+  return respond_(function () { return { message: '서버가 살아 있어요!', version: 8, time: now_() }; });
 }
 
 function doPost(e) {
@@ -872,7 +881,7 @@ function trip_(userId, req) {
   const things = Object.keys(count_(JSON.parse(u.layout))).map(function (key) { return FURNITURE[key].name; }).join(', ');
   const twin = h.charId === c.charId;
   const text = (useChat_(userId) && askGemini_(
-    '너는 전체 이용가 마을 꾸미기 게임 "일곱밤"의 이야기 작가야. 연애, 선정적, 폭력적인 내용 없이 따뜻하고 유쾌한 이야기를 한국어로 써.',
+    '너는 전체 이용가 마을 꾸미기 게임 "스타네스트"의 이야기 작가야. 연애, 선정적, 폭력적인 내용 없이 따뜻하고 유쾌한 이야기를 한국어로 써.',
     c.name + ' (성격: ' + c.personality + ' / 말투: ' + c.speech + ')이(가) 이웃 마을에 놀러 가서 ' +
     (twin ? '자기와 꼭 닮은 주민' : h.name + ' (성격: ' + h.personality + ' / 말투: ' + h.speech + ')') + '을(를) 만났어.\n그 마을에 있는 것: ' + (things || '넓은 풀밭') +
     '.\n둘 사이에 일어난 작은 사건을 4~5문장으로 써줘. 각자의 말투가 드러나는 짧은 대사를 하나씩 넣고, 그 마을에 있는 물건을 하나 이상 등장시켜. 제목 없이 이야기만 써.', false)) ||
@@ -929,7 +938,7 @@ function findCode_(code) {
 function persona_(c, village) {
   const n = count_(village.layout);
   const things = Object.keys(n).map(function (key) { return FURNITURE[key].name + ' ' + n[key] + '개'; }).join(', ');
-  return '너는 마을 꾸미기 게임 "일곱밤"의 주민 "' + c.name + '"야. 작은 판타지 마을에서 살고 있어.\n' +
+  return '너는 마을 꾸미기 게임 "스타네스트"의 주민 "' + c.name + '"야. 작은 판타지 마을에서 살고 있어.\n' +
     '성격: ' + c.personality + '\n말투: ' + c.speech + ' (이 말투를 처음부터 끝까지 똑같이 지켜)\n' +
     '지금 마을에 있는 것: ' + (things || '아직 아무것도 없음') + '. 없는 물건이 있다고 말하지 마.\n' +
     '규칙: 한국어로만 말하고 짧게 답해. 전체 이용가 게임이니 연애, 선정적, 폭력적인 내용은 피하고 자연스럽게 다른 얘기로 돌려. ' +

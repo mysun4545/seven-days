@@ -79,17 +79,18 @@ nav [aria-current] { color: var(--ink); border-color: var(--sun); }
 .thing { position: absolute; left: 0; top: 0; width: 0; height: 0; }
 .stand { position: absolute; width: max-content; transform: translate(-50%, -100%); } .stand > img, .stand > svg { display: block; } .prop { overflow: visible; }
 .item, .resident { pointer-events: auto; }
-.resident { cursor: pointer; transition: transform 1.16s linear; outline: none; } .resident:focus-visible .body { outline: 3px solid var(--intel); border-radius: 12px; }
+.resident { cursor: pointer; outline: none; will-change: transform; } .resident:focus-visible .body { outline: 3px solid var(--intel); border-radius: 12px; }
 /* 숨쉬기, 걷기, 클릭 반응: 모두 발바닥 가운데를 기준으로 움직인다 */
 .body { position: relative; width: 66px; height: 92px; transform-origin: 50% 100%; } .body .avatar { position: absolute; left: 50%; bottom: 0; width: auto; max-width: none; height: 100%; transform: translateX(-50%); }
-.turn { width: 100%; height: 100%; transform-origin: 50% 100%; transition: transform .22s ease-out; } .turn.left { transform: scaleX(-1); }
-.idle .body { animation: breathe 2s ease-in-out infinite; } @keyframes breathe { 50% { transform: scale(.985, 1.035); } }
-.walking .body { animation: waddle .55s ease-in-out infinite; }
-@keyframes waddle { 0%, 100% { transform: translateY(0) rotate(-4deg) scale(1.03, .97); } 25% { transform: translateY(-7px) rotate(0) scale(.98, 1.03); } 50% { transform: translateY(0) rotate(4deg) scale(1.03, .97); } 75% { transform: translateY(-7px) rotate(0) scale(.98, 1.03); } }
+.turn { width: 100%; height: 100%; transform-origin: 50% 100%; transition: transform .26s cubic-bezier(.4, 0, .3, 1); } .turn.left { transform: scaleX(-1); }
+.idle .body, .walking .body { animation: breathe 2s ease-in-out infinite; } @keyframes breathe { 50% { transform: scale(.985, 1.035); } }
+.gait { position: relative; width: 100%; height: 100%; transform-origin: 50% 100%; transform: translateY(calc(var(--lift, 0) * -5px)) rotate(var(--tilt, 0deg)); }
+.pose { position: absolute; inset: 0; opacity: 0; transition: opacity 0s .15s; } .pose.on { opacity: 1; z-index: 1; transition: opacity .15s linear; }
+.resident[data-step='1'] .pose.walk2.on { z-index: 2; } .resident[data-step='0'] .pose.walk2.on { opacity: 0; transition: none; }
 .joy .body { animation: jelly .8s ease-out both; }
 @keyframes jelly { 0% { transform: scale(1); } 15% { transform: scale(1.24, .74); } 34% { transform: translateY(-20px) scale(.86, 1.18); } 52% { transform: scale(1.15, .86); } 68% { transform: translateY(-6px) scale(.95, 1.06); } 84% { transform: scale(1.04, .97); } 100% { transform: scale(1); } }
 .foot { position: absolute; left: 50%; bottom: -7px; width: 58px; height: 22px; margin-left: -29px; border-radius: 50%; background: radial-gradient(closest-side, #1f2d0ecc, #1f2d0e66 55%, #1f2d0e00); }
-.walking .foot { animation: step .275s ease-in-out infinite alternate; } @keyframes step { to { transform: scale(.8); opacity: .7; } }
+.resident .foot { transform: scale(calc(1 - var(--lift, 0) * .18)); }
 .joy .foot { animation: land .8s ease-out both; } @keyframes land { 15% { transform: scale(1.2); } 34% { transform: scale(.65); opacity: .55; } 52% { transform: scale(1.12); } 100% { transform: scale(1); } }
 .love { position: absolute; left: 50%; top: -34px; width: 38px; height: 34px; margin-left: -19px; border-radius: 14px; border: 2.5px solid var(--wood); background: #fff; color: #e0486b; font: 700 21px/28px 'IBM Plex Sans KR', sans-serif; text-align: center; animation: floatup 1.5s ease-out both; } .love.music { color: #4773d1; }
 .love::after { content: ''; position: absolute; left: 50%; bottom: -7px; width: 9px; height: 9px; margin-left: -6px; background: #fff; border: solid var(--wood); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
@@ -186,7 +187,6 @@ nav [aria-current] { color: #fff; background: #6b4526; } nav [aria-current] svg 
 .node { pointer-events: auto; cursor: pointer; } .node.faded { pointer-events: none; }
 .node .stand, .target { transform-origin: 50% 100%; } .node.hit img, .target.hit img { animation: hit .375s ease-in-out 4; transform-origin: 50% 100%; }
 @keyframes hit { 0%, 100% { transform: none; } 45% { transform: rotate(0) scale(1); } 60% { transform: rotate(2.5deg) scale(1.04, .95); } 80% { transform: rotate(-1.5deg) scale(.98, 1.02); } }
-.resident.fast { transition-duration: .58s; } .fast .body { animation-duration: .3s; }
 .digging .body { animation: swing .375s ease-in-out 4; } @keyframes swing { 0%, 100% { transform: rotate(0); } 35% { transform: rotate(-13deg) translateY(-4px); } 60% { transform: rotate(15deg) scale(1.04, .96); } }
 .turn.left { transform: scaleX(-1); } .digging:has(.left) .body { animation-name: swing-left; } @keyframes swing-left { 0%, 100% { transform: rotate(0); } 35% { transform: rotate(13deg) translateY(-4px); } 60% { transform: rotate(-15deg) scale(1.04, .96); } }
 .chips { position: absolute; left: 50%; top: 55%; } .chips i { position: absolute; width: 10px; height: 8px; border: 1.5px solid #43291a; border-radius: 3px; opacity: 0; animation: chip .5s ease-out 2; }
@@ -227,8 +227,9 @@ nav [aria-current] { color: #fff; background: #6b4526; } nav [aria-current] svg 
 .land::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#5a55b8, #6f7fd0 60%, #4b56a0); mix-blend-mode: multiply; }
 .glow { left: 50%; bottom: -8%; width: min(1100px, 190vw); height: 70%; transform: translateX(-50%); background: radial-gradient(closest-side, #ffb347b0, #ff8a3d50 45%, transparent); mix-blend-mode: screen; animation: flicker 2.2s ease-in-out infinite; } @keyframes flicker { 0%, 100% { opacity: .85; } 30% { opacity: 1; } 55% { opacity: .75; } 80% { opacity: .95; } }
 .fly { width: 6px; height: 6px; border-radius: 50%; background: #fff3a0; box-shadow: 0 0 10px 3px #ffe66d99; animation: wander 7s ease-in-out infinite; } @keyframes wander { 0%, 100% { opacity: 0; transform: none; } 30% { opacity: 1; } 50% { opacity: .5; transform: translate(26px, -34px); } 75% { opacity: 1; } 95% { transform: translate(-14px, -52px); } }
-.login header { display: grid; justify-items: center; } .seven { width: min(330px, 72vw); margin-bottom: -10px; overflow: visible; } .seven path { fill: #ffe27a; filter: drop-shadow(0 0 7px #ffd34d); transform-box: fill-box; transform-origin: center; animation: light .6s ease-out both, shimmer 3s ease-in-out 2.4s infinite; } @keyframes shimmer { 50% { opacity: .65; } } @keyframes light { from { opacity: 0; transform: scale(0) rotate(-90deg); } 70% { transform: scale(1.35); } }
-.login h1 { font: 400 clamp(76px, 13vh, 132px)/1.1 'Jua', sans-serif; padding: 0 .1em; color: #ffe9a8; background: linear-gradient(#fffef2 25%, #ffe48f 60%, #ffb84a); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 4px 0 #3a1f5c) drop-shadow(0 0 22px #ffcf6a88); }
+.login header { display: grid; justify-items: center; } .nest { width: min(330px, 70vw); margin-bottom: -4px; overflow: visible; } .nest .star { fill: #ffe27a; filter: drop-shadow(0 0 7px #ffd34d); transform-box: fill-box; transform-origin: center; animation: light .6s ease-out both, shimmer 3s ease-in-out 2.4s infinite; } @keyframes shimmer { 50% { opacity: .65; } } @keyframes light { from { opacity: 0; transform: scale(0) rotate(-90deg); } 70% { transform: scale(1.35); } }
+.login h1 { font: 400 min(clamp(64px, 12.5vh, 124px), 19vw)/1.1 'Jua', sans-serif; padding: 0 .1em; color: #ffe9a8; background: linear-gradient(#fffef2 25%, #ffe48f 60%, #ffb84a); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 4px 0 #3a1f5c) drop-shadow(0 0 22px #ffcf6a88); }
+.login .hangul { font: 400 clamp(17px, 2.4vh, 23px)/1.3 'Jua', sans-serif; letter-spacing: .42em; padding-left: .42em; color: #ffe48f; text-shadow: 0 2px 0 #2a1a4d; }
 .login .subtitle { font: 400 clamp(20px, 2.8vh, 28px)/1.4 'Jua', sans-serif; color: #fff; text-shadow: 0 2px 0 #2a1a4d, 0 0 14px #2a1a4d; }
 .cast { position: relative; flex: 1; width: 100%; max-width: 780px; min-height: 170px; display: flex; justify-content: center; align-items: flex-end; padding-bottom: clamp(34px, 6vh, 60px); }
 .cast span { position: relative; flex: 0 1 25%; display: flex; justify-content: center; } .cast span::before { content: ''; position: absolute; bottom: -7px; width: 62%; height: 18px; border-radius: 50%; background: #0c1026; opacity: .45; filter: blur(4px); }
